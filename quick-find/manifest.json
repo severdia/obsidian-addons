@@ -1,0 +1,10 @@
+{
+  "id": "quick-find",
+  "name": "Quick Find",
+  "version": "0.1.1",
+  "minAppVersion": "1.8.0",
+  "description": "Search the whole vault from a palette: type, see matching notes, tap one to open it and show it in Notebook Navigator.",
+  "author": "severdia",
+  "authorUrl": "https://github.com/severdia",
+  "isDesktopOnly": false
+}

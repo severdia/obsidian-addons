@@ -1,0 +1,48 @@
+/* Quick Find */
+.qf-modal .suggestion-item {
+  align-items: flex-start;
+}
+.qf-modal .qf-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qf-modal .qf-path {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qf-modal .qf-snippet {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.qf-modal .qf-hit {
+  color: var(--text-normal);
+  font-weight: 600;
+  background-color: var(--text-highlight-bg);
+  border-radius: 2px;
+}
+.qf-modal .qf-title .qf-hit {
+  background-color: transparent;
+  color: var(--text-accent);
+}
+.qf-modal .suggestion-content {
+  min-width: 0;
+}
+.qf-status {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  padding: var(--size-4-2) var(--size-4-4);
+  border-top: 1px solid var(--background-modifier-border);
+}
+.qf-status:empty {
+  display: none;
+}
