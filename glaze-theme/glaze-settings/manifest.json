@@ -1,0 +1,10 @@
+{
+  "id": "glaze-settings",
+  "name": "Glaze Settings",
+  "version": "0.5.14",
+  "minAppVersion": "1.8.0",
+  "description": "Options for the Glaze theme: window opacity, tint, blur, glass settings window and sidebar style.",
+  "author": "severdia",
+  "authorUrl": "https://github.com/severdia",
+  "isDesktopOnly": false
+}

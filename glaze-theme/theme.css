@@ -1,0 +1,1097 @@
+/*
+  Glaze
+  A Liquid Glass theme for Obsidian, with Notebook Navigator support.
+  Version 0.5.14, MIT License.
+
+  The content sits on the window. Sidebars, menus, dialogs and controls are
+  glass that floats above it: a translucent fill, a bright top edge, a soft
+  drop shadow and generous radii. Colour comes from your Obsidian accent.
+
+  1. Options
+  2. Tokens
+  3. Dark and light palettes
+  4. Window and translucency
+  5. Sidebars, ribbon, tabs, headers, status bar
+  6. File explorer and tree items
+  7. Notes: text, links, code, tags, properties, callouts, tables
+  8. Floating glass: menus, dialogs, palette, popovers, notices
+  9. Controls: buttons, fields, toggles, sliders
+  10. Settings
+  11. Notebook Navigator
+  12. Mobile
+  13. Accessibility
+*/
+
+/* 1. Options -------------------------------------------------------------- */
+/* Glaze does not use the Style Settings plugin. Its options live in the
+   companion Glaze Settings plugin, which sets the variables and body classes
+   below. Without the plugin the theme uses the defaults in section 2.
+
+   Variables: --gz-window-opacity, --gz-note-opacity, --gz-tint,
+              --gz-line-width, --gz-icon-color,
+              --gz-accent-custom
+              (--gz-icon-color is unset by default and falls back to the accent;
+              --gz-accent-custom is unset by default and falls back to Glaze blue)
+   Classes:   gz-style-notes, gz-list-column (the Milk Glass style: solid note and note
+              list, neutral selection), gz-flat-icons (turns off folder
+              icons and names shrinking with depth) */
+
+/* 2. Tokens -------------------------------------------------------------- */
+
+body {
+  --gz-window-opacity: 0;
+  --gz-window-alpha: var(--gz-window-opacity);
+  --gz-note-opacity: 0;
+  --gz-tint: 0;
+  --gz-line-width: 720px;
+
+  --gz-gap: 8px;
+  --gz-radius-control: 10px;
+  --gz-radius-float: 14px;
+  --gz-radius-sheet: 22px;
+  --gz-ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --gz-quick: 140ms;
+  --gz-blur: blur(30px) saturate(1.8);
+  --gz-tint-amount: calc(var(--gz-tint) * 1%);
+  --gz-glass-tint-amount: calc(var(--gz-tint) * 3%);
+
+  --file-line-width: var(--gz-line-width);
+
+  /* Obsidian builds a few colours from these three. They only apply when no
+     accent colour is picked under Appearance, and match Glaze blue. */
+  --accent-h: 213;
+  --accent-s: 100%;
+  --accent-l: 48%;
+
+  --radius-s: 7px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --radius-xl: 20px;
+
+  --input-radius: 9px;
+  --button-radius: 999px;
+  --tag-radius: 999px;
+  --callout-radius: 14px;
+  --code-radius: 10px;
+  --checkbox-radius: 6px;
+  --nav-item-radius: var(--gz-radius-control);
+  --tab-radius: 999px;
+  --tab-radius-active: 999px;
+  --tab-curve: 0px;
+  --tab-outline-width: 0px;
+  --menu-radius: var(--gz-radius-float);
+  --modal-radius: var(--gz-radius-sheet);
+  --notice-radius: var(--gz-radius-float);
+  --tooltip-radius: 9px;
+  --status-bar-radius: 999px;
+  --setting-items-radius: var(--gz-radius-float);
+  --search-input-radius: 999px;
+  --canvas-controls-radius: 12px;
+
+  --inline-title-weight: 600;
+  --inline-title-size: 1.5em;
+  --h1-weight: 600;
+  --h1-size: 1.5em;
+  --h2-weight: 650;
+  --h3-weight: 600;
+  --bold-weight: 650;
+  --link-decoration: none;
+  --link-decoration-hover: underline;
+  --link-external-decoration: none;
+  --link-external-decoration-hover: underline;
+  --blockquote-border-thickness: 3px;
+  --icon-stroke: 1.75px;
+}
+
+/* 3. Palettes ------------------------------------------------------------ */
+/* Obsidian sets its colour variables on .theme-dark and .theme-light, so the
+   palettes use the same selectors to replace them. */
+
+.theme-dark {
+  --gz-sheet: #1e1e1e;
+  --gz-accent-default: #0a84ff;
+  --gz-accent: var(--gz-accent-custom, var(--gz-accent-default));
+  --text-accent: color-mix(in srgb, var(--gz-accent) 72%, #ffffff);
+  --text-accent-hover: color-mix(in srgb, var(--gz-accent) 55%, #ffffff);
+  --gz-selected-accent-hover: color-mix(in srgb, var(--interactive-accent) 44%, transparent);
+  --gz-selected-accent-text: #ffffff;
+  --gz-ink: 255 255 255;
+  --gz-shade: 0 0 0;
+  --gz-canvas: color-mix(in srgb, var(--interactive-accent) var(--gz-tint-amount), #121214);
+  --gz-window: color-mix(in srgb, var(--gz-canvas) calc(var(--gz-window-alpha) * 100%), transparent);
+  --gz-note-fill: color-mix(in srgb, var(--gz-canvas) calc(var(--gz-note-opacity) * 100%), transparent);
+
+  /* The glass colour is tinted first and made clear second, so the accent
+     never overpowers a thin fill. */
+  --gz-glass-base: color-mix(in srgb, var(--interactive-accent) var(--gz-glass-tint-amount), #ffffff);
+  --gz-float-base: color-mix(in srgb, var(--interactive-accent) var(--gz-tint-amount), #26262a);
+  /* Glass that sits on the window: sidebars, cards, the active tab */
+  --gz-panel: color-mix(in srgb, var(--gz-glass-base) 7%, transparent);
+  --gz-panel-strong: color-mix(in srgb, var(--gz-glass-base) 13%, transparent);
+  /* Glass that floats over content: menus, dialogs, notices */
+  --gz-float: color-mix(in srgb, var(--gz-float-base) 58%, transparent);
+  --gz-float-solid: color-mix(in srgb, var(--gz-float-base) 97%, transparent);
+  --gz-recess: rgb(0 0 0 / 0.22);
+
+  --gz-edge: rgb(255 255 255 / 0.14);
+  --gz-hairline: rgb(255 255 255 / 0.08);
+  --gz-hairline-strong: rgb(255 255 255 / 0.15);
+  --gz-highlight: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.06);
+  --gz-highlight-selected: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+  --gz-drop: 0 10px 30px -12px rgb(0 0 0 / 0.55);
+  --gz-drop-far: 0 24px 60px -16px rgb(0 0 0 / 0.7), 0 4px 14px rgb(0 0 0 / 0.3);
+
+  --gz-hover: rgb(255 255 255 / 0.07);
+  --gz-press: rgb(255 255 255 / 0.12);
+  --gz-selected: rgb(255 255 255 / 0.12);
+  --gz-selected-accent: color-mix(in srgb, var(--interactive-accent) 34%, transparent);
+
+  --gz-text: rgb(255 255 255 / 0.92);
+  --gz-text-strong: #ffffff;
+  --gz-text-muted: rgb(235 235 245 / 0.68);
+  --gz-text-faint: rgb(235 235 245 / 0.42);
+}
+
+.theme-light {
+  --gz-sheet: #ffffff;
+  --gz-accent-default: #006ef5;
+  --gz-accent: var(--gz-accent-custom, var(--gz-accent-default));
+  --text-accent: var(--gz-accent);
+  --text-accent-hover: color-mix(in srgb, var(--gz-accent) 80%, #000000);
+  --gz-selected-accent-hover: color-mix(in srgb, var(--interactive-accent) 28%, transparent);
+  --gz-selected-accent-text: color-mix(in srgb, var(--gz-accent) 72%, #000000);
+  --gz-ink: 0 0 0;
+  --gz-shade: 255 255 255;
+  --gz-canvas: color-mix(in srgb, var(--interactive-accent) var(--gz-tint-amount), #f4f4f6);
+  --gz-window: color-mix(in srgb, var(--gz-canvas) calc(var(--gz-window-alpha) * 100%), transparent);
+  --gz-note-fill: color-mix(in srgb, var(--gz-canvas) calc(var(--gz-note-opacity) * 100%), transparent);
+
+  --gz-glass-base: color-mix(in srgb, var(--interactive-accent) var(--gz-tint-amount), #ffffff);
+  --gz-float-base: color-mix(in srgb, var(--interactive-accent) var(--gz-tint-amount), #fcfcfe);
+  --gz-panel: color-mix(in srgb, var(--gz-glass-base) 42%, transparent);
+  --gz-panel-strong: color-mix(in srgb, var(--gz-glass-base) 72%, transparent);
+  --gz-float: color-mix(in srgb, var(--gz-float-base) 62%, transparent);
+  --gz-float-solid: color-mix(in srgb, var(--gz-float-base) 97%, transparent);
+  --gz-recess: rgb(0 0 0 / 0.045);
+
+  --gz-edge: rgb(0 0 0 / 0.08);
+  --gz-hairline: rgb(0 0 0 / 0.07);
+  --gz-hairline-strong: rgb(0 0 0 / 0.13);
+  --gz-highlight: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.4);
+  /* Selected rows sit on a tinted fill, where a full white edge glares */
+  --gz-highlight-selected: inset 0 1px 0 rgb(255 255 255 / 0.38), inset 0 -1px 0 rgb(255 255 255 / 0.12);
+  --gz-drop: 0 10px 30px -14px rgb(30 30 60 / 0.28);
+  --gz-drop-far: 0 24px 60px -18px rgb(30 30 60 / 0.35), 0 4px 14px rgb(30 30 60 / 0.1);
+
+  --gz-hover: rgb(0 0 0 / 0.05);
+  --gz-press: rgb(0 0 0 / 0.09);
+  --gz-selected: rgb(0 0 0 / 0.08);
+  --gz-selected-accent: color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+
+  --gz-text: rgb(0 0 0 / 0.88);
+  --gz-text-strong: #000000;
+  --gz-text-muted: rgb(60 60 67 / 0.72);
+  --gz-text-faint: rgb(60 60 67 / 0.46);
+}
+
+.theme-dark,
+.theme-light {
+  --gz-glass-shadow: var(--gz-highlight), 0 0 0 1px var(--gz-edge), var(--gz-drop);
+  --gz-float-shadow: var(--gz-highlight), 0 0 0 1px var(--gz-edge), var(--gz-drop-far);
+  /* Glaze has its own accent: blue by default, changed in Glaze Settings */
+  --color-accent: var(--gz-accent);
+  --color-accent-1: color-mix(in srgb, var(--gz-accent) 86%, #ffffff);
+  --color-accent-2: color-mix(in srgb, var(--gz-accent) 72%, #ffffff);
+  --interactive-accent: var(--gz-accent);
+  --interactive-accent-hover: var(--color-accent-1);
+
+  --gz-focus: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 38%, transparent);
+  /* Round glass controls: toolbar buttons and button bars */
+  --gz-control: var(--gz-panel-strong);
+  --gz-control-shadow: var(--gz-highlight), 0 0 0 1px var(--gz-edge), 0 1px 3px rgb(0 0 0 / 0.1);
+  --clickable-icon-radius: 999px;
+
+  --background-primary: var(--gz-canvas);
+  --background-primary-alt: var(--gz-panel);
+  --background-secondary: var(--gz-canvas);
+  --background-secondary-alt: var(--gz-panel);
+  --background-modifier-border: var(--gz-hairline);
+  --background-modifier-border-hover: var(--gz-hairline-strong);
+  --background-modifier-border-focus: var(--interactive-accent);
+  --background-modifier-hover: var(--gz-hover);
+  --background-modifier-active-hover: var(--gz-selected);
+  --background-modifier-form-field: var(--gz-recess);
+  --background-modifier-form-field-hover: var(--gz-recess);
+  --background-modifier-message: var(--gz-float-solid);
+  --background-modifier-cover: rgb(0 0 0 / 0.32);
+
+  --text-normal: var(--gz-text);
+  --text-muted: var(--gz-text-muted);
+  --text-faint: var(--gz-text-faint);
+  --interactive-normal: var(--gz-panel-strong);
+  --interactive-hover: var(--gz-press);
+
+  --divider-color: var(--gz-hairline);
+  --divider-color-hover: var(--interactive-accent);
+  --icon-color: var(--gz-text-muted);
+  --icon-color-hover: var(--gz-text);
+  --icon-color-active: var(--gz-icon-color, var(--interactive-accent));
+  --icon-color-focused: var(--gz-text);
+
+  --shadow-s: var(--gz-glass-shadow);
+  --shadow-l: var(--gz-float-shadow);
+
+  --titlebar-background: transparent;
+  --titlebar-background-focused: transparent;
+  --titlebar-border-color: transparent;
+  --ribbon-background: transparent;
+  --ribbon-background-collapsed: transparent;
+  --tab-container-background: transparent;
+  --tab-background-active: var(--gz-panel-strong);
+  --tab-outline-color: transparent;
+  --tab-divider-color: transparent;
+  --file-header-background: transparent;
+  --file-header-background-focused: transparent;
+  --canvas-background: transparent;
+
+  --status-bar-background: var(--gz-float);
+  --status-bar-border-color: var(--gz-edge);
+  --status-bar-text-color: var(--gz-text-muted);
+
+  --nav-item-color: var(--gz-text-muted);
+  --nav-item-color-hover: var(--gz-text);
+  --nav-item-color-active: var(--gz-text-strong);
+  --nav-item-color-selected: var(--gz-text-strong);
+  --nav-item-background-hover: var(--gz-hover);
+  --nav-item-background-active: var(--gz-selected);
+  --nav-item-background-selected: var(--gz-selected);
+
+  --menu-background: var(--gz-float);
+  --menu-border-color: var(--gz-edge);
+  --menu-shadow: var(--gz-float-shadow);
+  --menu-backdrop-filter: var(--gz-blur);
+  --modal-background: var(--gz-float);
+  --modal-border-color: var(--gz-edge);
+  --modal-shadow: var(--gz-float-shadow);
+  --modal-sidebar-background: transparent;
+  --settings-background: var(--gz-float-solid);
+  --prompt-background: var(--gz-float);
+  --prompt-border-color: var(--gz-edge);
+  --prompt-backdrop-filter: var(--gz-blur);
+  --suggestion-background: var(--gz-float);
+  --suggestion-backdrop-filter: var(--gz-blur);
+  --notice-background: var(--gz-float-solid);
+  --notice-color: var(--gz-text);
+  --notice-shadow: var(--gz-float-shadow);
+  --tooltip-background: var(--gz-float-solid);
+  --tooltip-color: var(--gz-text);
+  --tooltip-shadow: var(--gz-glass-shadow);
+  --dialog-bg-color: var(--gz-float-solid);
+  --dialog-border-color: var(--gz-edge);
+  --dialog-shadow: var(--gz-float-shadow);
+
+  --setting-items-background: var(--gz-panel);
+  --setting-items-border-color: var(--gz-edge);
+  --setting-items-divider-color: var(--gz-hairline);
+
+  --code-background: var(--gz-recess);
+  --blockquote-border-color: color-mix(in srgb, var(--interactive-accent) 60%, transparent);
+  --hr-color: var(--gz-hairline-strong);
+  --tag-background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+  --tag-background-hover: color-mix(in srgb, var(--interactive-accent) 26%, transparent);
+  --tag-border-color: transparent;
+  --pill-background: var(--gz-panel);
+  --pill-border-color: var(--gz-edge);
+  --metadata-background: transparent;
+  --metadata-input-background-active: var(--gz-recess);
+  --table-header-background: var(--gz-panel);
+  --table-border-color: var(--gz-hairline);
+  --table-header-border-color: var(--gz-hairline);
+  --bases-cards-background: var(--gz-panel);
+  --embed-background: transparent;
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: rgb(var(--gz-ink) / 0.16);
+  --scrollbar-active-thumb-bg: rgb(var(--gz-ink) / 0.3);
+
+  --slider-track-background: rgb(var(--gz-ink) / 0.14);
+  --input-shadow: none;
+  --input-shadow-hover: none;
+}
+
+/* 4. Window and translucency --------------------------------------------- */
+/* Opaque window: one flat canvas. Translucent window: one tint on the window
+   at the chosen opacity and every pane above it clear, so the blurred
+   desktop shows through the whole window, note included.
+
+   No backdrop filter may run while the window is translucent. On macOS a
+   single backdrop-filter anywhere in a see-through window stops Chromium
+   clearing redrawn areas, and the previous note ghosts through the next.
+   Floating glass uses a dense fill instead. */
+
+/* Start-up. Obsidian shows a picture of the last session (an iframe,
+   #startup-snapshot) over the app while the real one loads beneath it. The
+   picture is normally opaque; with glass panes it is see-through, so the app
+   being built underneath showed through it as doubled text and a second
+   layer of panel fill. Keep the live app invisible until the picture goes. */
+body:has(> #startup-snapshot) > .app-container {
+  opacity: 0;
+}
+
+body:not(.is-translucent) .app-container,
+body.is-translucent.is-fullscreen .app-container {
+  background-color: var(--gz-canvas);
+}
+body.is-translucent:not(.is-fullscreen) {
+  --workspace-background-translucent: var(--gz-window);
+  --divider-color: var(--gz-hairline);
+  --gz-blur: none;
+  --gz-float: var(--gz-float-solid);
+  --menu-backdrop-filter: none;
+  --prompt-backdrop-filter: none;
+  --suggestion-backdrop-filter: none;
+  --embed-actions-blur: none;
+}
+.workspace,
+.workspace-split.mod-root,
+.workspace-split.mod-root .workspace-tabs,
+.workspace-split.mod-root .workspace-leaf,
+.workspace-split.mod-root .workspace-leaf-content,
+.workspace-split.mod-root .view-content,
+.workspace-ribbon {
+  background-color: transparent;
+}
+.workspace-split.mod-root .view-content {
+  --background-primary: transparent;
+  --background-secondary: transparent;
+}
+/* Optional extra fill behind the note, for legibility over a busy desktop.
+   Obsidian forces the split's background colour clear while translucent, so
+   it is painted as a background image. */
+body.is-translucent:not(.is-fullscreen) .workspace-split.mod-root {
+  background-image: linear-gradient(var(--gz-note-fill), var(--gz-note-fill));
+}
+/* Only the main window gets the blurred backing from macOS. Settings and
+   other separate windows have nothing behind them, so they stay solid;
+   otherwise their title bar shows the bare black window. */
+body.is-translucent.is-popout-modal,
+body.is-translucent.is-popout-window {
+  --workspace-background-translucent: var(--gz-canvas);
+}
+body.is-translucent:is(.is-popout-modal, .is-popout-window) .titlebar {
+  background-color: var(--gz-canvas);
+}
+/* macOS draws the blur in the system appearance, not Obsidian's. When the
+   two differ the glass would turn grey, so the window is kept denser. */
+@media (prefers-color-scheme: light) {
+  .theme-dark {
+    --gz-window-alpha: max(var(--gz-window-opacity), 0.82);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .theme-light {
+    --gz-window-alpha: max(var(--gz-window-opacity), 0.82);
+  }
+}
+
+/* 5. Sidebars, ribbon, tabs, headers, status bar ------------------------- */
+
+/* Sidebars are glass docked to the window edges. Obsidian forces their
+   background colour clear while translucent, so the fill is painted as a
+   background image. */
+body:not(.is-mobile) .workspace-split.mod-sidedock {
+  background-color: transparent;
+  --background-primary: transparent;
+  --background-secondary: transparent;
+}
+body:not(.is-mobile) .workspace-split.mod-sidedock:not(.is-sidedock-collapsed) {
+  background-image: linear-gradient(var(--gz-panel), var(--gz-panel));
+}
+.workspace-split.mod-sidedock :is(.workspace-tabs, .workspace-leaf, .workspace-leaf-content, .view-content, .workspace-tab-header-container, .nav-header, .workspace-sidedock-vault-profile) {
+  background-color: transparent;
+}
+.workspace-ribbon {
+  border-color: transparent;
+}
+/* The ribbon shares the open left sidebar's glass, so the two read as one
+   pane and no edge runs down through the window's traffic lights. With the
+   sidebar closed the ribbon stays clear, like the rest of the window. */
+/* The ribbon starts below the title bar; its ::before is the square above
+   it, behind the traffic lights, and needs the same fill. */
+body:not(.is-mobile) .workspace-ribbon.mod-primary:not(.is-collapsed),
+body:not(.is-mobile) .workspace-ribbon.mod-primary:not(.is-collapsed)::before {
+  background-image: linear-gradient(var(--gz-panel), var(--gz-panel));
+}
+.workspace-ribbon::before {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+/* Tabs: the open note is a glass capsule */
+.workspace .mod-root .workspace-tab-header-container {
+  border-bottom-color: transparent;
+}
+.workspace .mod-root .workspace-tab-header {
+  border-radius: 999px;
+  transition: background-color var(--gz-quick) ease-out, box-shadow var(--gz-quick) ease-out;
+}
+.workspace .mod-root .workspace-tab-header::before,
+.workspace .mod-root .workspace-tab-header::after {
+  display: none;
+}
+.workspace .mod-root .workspace-tab-header:not(.is-active):hover {
+  background-color: var(--gz-hover);
+}
+.workspace .mod-root .workspace-tab-header.is-active {
+  background-color: var(--gz-panel-strong);
+  box-shadow: var(--gz-highlight), 0 0 0 1px var(--gz-edge);
+  color: var(--gz-text-strong);
+}
+.workspace-split.mod-sidedock .workspace-tab-header.is-active {
+  background-color: var(--gz-selected);
+  box-shadow: var(--gz-highlight-selected);
+  border-radius: var(--gz-radius-control);
+}
+.view-header {
+  border-bottom-color: transparent;
+}
+.view-header-title {
+  font-weight: 600;
+}
+
+/* Icon buttons: round, with a quick fade */
+.clickable-icon,
+.side-dock-ribbon-action {
+  border-radius: 999px;
+  transition: background-color var(--gz-quick) ease-out, color var(--gz-quick) ease-out;
+}
+.clickable-icon.is-active,
+.clickable-icon.mod-active {
+  background-color: var(--gz-selected);
+  box-shadow: var(--gz-highlight-selected);
+}
+
+/* Button bars: the note's back and forward buttons and its actions each sit
+   in a glass capsule, like a macOS toolbar group */
+body:not(.is-mobile) .view-header-nav-buttons,
+body:not(.is-mobile) .view-header .view-actions {
+  background-color: var(--gz-control);
+  border-radius: 999px;
+  box-shadow: var(--gz-control-shadow);
+  padding: 2px 4px;
+  gap: 2px;
+  align-self: center;
+}
+/* Single toolbar buttons are round glass: sidebar toggles, new tab, tab list */
+body:not(.is-mobile) .sidebar-toggle-button .clickable-icon,
+body:not(.is-mobile) .workspace-tab-header-new-tab .clickable-icon,
+body:not(.is-mobile) .workspace-tab-header-tab-list .clickable-icon {
+  background-color: var(--gz-control);
+  box-shadow: var(--gz-control-shadow);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  flex: none;
+}
+body:not(.is-mobile) .sidebar-toggle-button .clickable-icon:hover,
+body:not(.is-mobile) .workspace-tab-header-new-tab .clickable-icon:hover,
+body:not(.is-mobile) .workspace-tab-header-tab-list .clickable-icon:hover {
+  background-color: var(--gz-press);
+}
+.text-icon-button {
+  border-radius: 999px;
+}
+
+/* Status bar: a small glass capsule in the corner */
+body:not(.is-mobile) .status-bar {
+  margin: 0 var(--gz-gap) var(--gz-gap) 0;
+  padding: 3px 8px;
+  box-shadow: var(--gz-glass-shadow);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 6. File explorer and tree items ---------------------------------------- */
+
+.tree-item-self,
+.nav-file-title,
+.nav-folder-title {
+  transition: background-color var(--gz-quick) ease-out, color var(--gz-quick) ease-out;
+}
+.tree-item-self.is-active,
+.nav-file-title.is-active,
+.tree-item-self.has-focus {
+  box-shadow: var(--gz-highlight-selected);
+}
+.tree-item-flair {
+  font-variant-numeric: tabular-nums;
+  color: var(--gz-text-faint);
+}
+
+/* 7. Notes --------------------------------------------------------------- */
+
+/* Toolbar and header icons take the icon colour (the accent by default) */
+.clickable-icon {
+  --icon-color: var(--gz-icon-color, var(--interactive-accent));
+}
+/* A hairline around images so pale ones do not bleed into the page */
+.image-embed.is-loaded img {
+  border: 1px solid var(--gz-hairline-strong);
+}
+/* cssclasses: smallerimages keeps embedded images in the flow of an article */
+.smallerimages .internal-embed.image-embed.is-loaded img {
+  max-width: 50%;
+}
+/* Attached files are compact cards with a large accent icon */
+.markdown-rendered .internal-embed.file-embed,
+.markdown-source-view .internal-embed.file-embed {
+  display: inline-block;
+  padding: 10px 20px;
+}
+.file-embed-icon svg {
+  width: 48px;
+  height: 48px;
+  stroke-width: 1;
+  stroke: var(--interactive-accent);
+}
+.file-embed-title {
+  color: var(--text-accent);
+}
+/* Tasks plugin */
+.task-description > span {
+  font-weight: 500;
+}
+.task-scheduled span {
+  color: var(--gz-text-faint);
+}
+.tasks-backlink {
+  opacity: 0.5;
+  transition: opacity var(--gz-quick) ease-out;
+}
+.tasks-backlink:hover {
+  opacity: 1;
+}
+
+.inline-title,
+.markdown-rendered h1,
+.cm-s-obsidian .cm-header-1 {
+  letter-spacing: -0.02em;
+}
+.markdown-rendered h2,
+.cm-s-obsidian .cm-header-2 {
+  letter-spacing: -0.015em;
+}
+.markdown-rendered pre,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  border-color: var(--gz-hairline);
+}
+.markdown-rendered pre {
+  border: 1px solid var(--gz-hairline);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.markdown-rendered :not(pre) > code,
+.cm-s-obsidian span.cm-inline-code {
+  border-radius: 6px;
+}
+.callout {
+  border: 1px solid var(--gz-hairline);
+  box-shadow: var(--gz-highlight);
+}
+.markdown-rendered table {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.markdown-rendered hr {
+  border-top-color: var(--gz-hairline-strong);
+}
+.metadata-container {
+  border-bottom: 1px solid var(--gz-hairline);
+}
+.bases-cards-item {
+  border-radius: var(--gz-radius-float);
+  box-shadow: var(--gz-glass-shadow);
+}
+.canvas-node-container {
+  border-radius: var(--gz-radius-float);
+}
+.canvas-controls .canvas-control-group,
+.graph-controls {
+  background-color: var(--gz-float);
+  border: 1px solid var(--gz-edge);
+  box-shadow: var(--gz-glass-shadow);
+  border-radius: var(--gz-radius-float);
+}
+
+/* A base opened as a file keeps at least 16px clear on each side */
+.workspace-leaf-content[data-type="bases"] {
+  --bases-header-padding-start: max(16px, var(--size-4-2));
+  --bases-header-padding-end: max(16px, var(--size-4-2));
+}
+.workspace-leaf-content[data-type="bases"] .bases-view {
+  padding-inline: 16px;
+}
+
+/* 8. Floating glass ------------------------------------------------------ */
+
+.modal,
+.prompt,
+.menu,
+.suggestion-container,
+.popover.hover-popover,
+.notice,
+.tooltip {
+  box-shadow: var(--gz-float-shadow);
+}
+.modal,
+.popover.hover-popover,
+.notice {
+  -webkit-backdrop-filter: var(--gz-blur);
+  backdrop-filter: var(--gz-blur);
+}
+.prompt {
+  border-radius: var(--gz-radius-sheet);
+}
+.suggestion-container {
+  border-radius: var(--gz-radius-float);
+  border: 1px solid var(--gz-edge);
+}
+.popover.hover-popover {
+  background-color: var(--gz-float);
+  border: 1px solid var(--gz-edge);
+  border-radius: 18px;
+}
+.menu {
+  padding: 5px;
+}
+.menu-item {
+  border-radius: 9px;
+}
+.menu-item.selected:not(.is-disabled):not(.is-label),
+.menu-item:hover:not(.is-disabled):not(.is-label),
+.suggestion-item.is-selected {
+  background-color: var(--gz-selected-accent);
+  box-shadow: var(--gz-highlight-selected);
+}
+.suggestion-item {
+  border-radius: var(--gz-radius-control);
+}
+.prompt-input-container {
+  border-bottom: 1px solid var(--gz-hairline);
+}
+.prompt-instructions {
+  border-top: 1px solid var(--gz-hairline);
+  color: var(--gz-text-faint);
+}
+.notice {
+  border: 1px solid var(--gz-edge);
+}
+.tooltip {
+  border: 1px solid var(--gz-edge);
+}
+.modal-title {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* 9. Controls ------------------------------------------------------------ */
+
+button:not(.clickable-icon),
+.dropdown,
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+textarea {
+  transition: background-color var(--gz-quick) ease-out, border-color var(--gz-quick) ease-out, box-shadow var(--gz-quick) ease-out;
+}
+button:not(.clickable-icon):not(.mod-cta):not(.mod-warning):not(.mod-destructive) {
+  background-color: var(--gz-panel-strong);
+  box-shadow: var(--gz-highlight), 0 0 0 1px var(--gz-edge);
+  color: var(--gz-text);
+}
+button:not(.clickable-icon):not(.mod-cta):not(.mod-warning):not(.mod-destructive):hover {
+  background-color: var(--gz-press);
+}
+button.mod-cta {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 4px 12px -4px color-mix(in srgb, var(--interactive-accent) 60%, transparent);
+  font-weight: 600;
+}
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.dropdown {
+  background-color: var(--gz-panel-strong);
+  box-shadow: var(--gz-highlight), 0 0 0 1px var(--gz-edge);
+  border-radius: 999px;
+}
+input[type="text"]:focus,
+input[type="search"]:focus,
+input[type="number"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+textarea:focus,
+button:focus-visible,
+.clickable-icon:focus-visible,
+.dropdown:focus-visible {
+  outline: none;
+  box-shadow: var(--gz-focus);
+}
+.checkbox-container {
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.18);
+}
+.checkbox-container.is-enabled {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.checkbox-container::after {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+}
+.search-input-container input {
+  border-radius: 999px;
+}
+
+/* 10. Settings ----------------------------------------------------------- */
+
+.vertical-tab-header {
+  border-inline-end: 1px solid var(--gz-hairline);
+}
+.vertical-tab-nav-item {
+  border-radius: var(--gz-radius-control);
+  transition: background-color var(--gz-quick) ease-out, color var(--gz-quick) ease-out;
+}
+.vertical-tab-nav-item:hover:not(.is-active) {
+  background-color: var(--gz-hover);
+}
+/* The open settings tab matches the selected folder in the navigator */
+body:not(.is-phone) .vertical-tab-nav-item.is-active,
+body:not(.is-phone) .modal.mod-settings .vertical-tab-nav-item.is-active {
+  background-color: var(--gz-selected-accent);
+  color: var(--gz-selected-accent-text);
+  box-shadow: var(--gz-highlight-selected);
+}
+body:not(.is-phone) .vertical-tab-nav-item.is-active .vertical-tab-nav-item-title {
+  color: var(--gz-selected-accent-text);
+}
+body:not(.is-phone) .vertical-tab-nav-item.is-active .vertical-tab-nav-item-icon {
+  color: var(--gz-icon-color, var(--gz-accent));
+}
+.setting-group .setting-items {
+  box-shadow: var(--gz-highlight);
+}
+.community-item,
+.community-modal-info {
+  border-radius: var(--gz-radius-float);
+}
+
+/* 11. Notebook Navigator ------------------------------------------------- */
+/* Both panes are clear, so they take the sidebar's glass. Folders use the
+   quiet neutral selection of a macOS sidebar with the icon in the accent;
+   the selected note uses the accent-tinted fill. Values set in Notebook
+   Navigator's own appearance options still override these. */
+
+body.theme-dark,
+body.theme-light {
+  --nn-theme-foreground: var(--gz-text);
+  --nn-theme-foreground-muted: var(--gz-text-muted);
+  --nn-theme-foreground-faded: var(--gz-text-faint);
+  --nn-theme-foreground-faint: var(--gz-hairline);
+
+  --nn-theme-nav-bg: transparent;
+  --nn-theme-list-bg: transparent;
+  --nn-theme-mobile-bg: var(--gz-canvas);
+
+  --nn-theme-nav-separator-color: var(--gz-hairline-strong);
+  --nn-theme-nav-separator-opacity: 1;
+  --nn-theme-nav-indent-guide-color: var(--gz-hairline);
+  --nn-theme-nav-leader-color: var(--gz-hairline-strong);
+  --nn-theme-pinned-shortcut-shadow-color: transparent;
+
+  --nn-theme-navitem-chevron-color: var(--gz-text-faint);
+  --nn-theme-navitem-icon-color: var(--gz-icon-color, var(--interactive-accent));
+  --nn-theme-navitem-name-color: var(--gz-text);
+  --nn-theme-navitem-file-name-color: var(--gz-text);
+  --nn-theme-navitem-name-font-weight: 400;
+  --nn-theme-navitem-custom-color-name-font-weight: 500;
+  --nn-theme-navitem-border-radius: var(--gz-radius-control);
+  --nn-theme-navitem-hover-bg: var(--gz-hover);
+  --nn-theme-tag-positive-bg: rgb(52 199 89 / 0.22);
+  --nn-theme-tag-negative-bg: rgb(255 69 58 / 0.22);
+
+  --nn-theme-navitem-selected-bg: var(--gz-selected-accent);
+  --nn-theme-navitem-selected-chevron-color: var(--gz-text-faint);
+  --nn-theme-navitem-selected-icon-color: var(--gz-icon-color, var(--interactive-accent));
+  /* A selected folder keeps the same text colours as an unselected one */
+  --nn-theme-navitem-selected-name-color: var(--gz-text);
+  --nn-theme-navitem-selected-inactive-bg: var(--gz-hover);
+  --nn-theme-navitem-selected-inactive-name-color: var(--gz-text);
+
+  --nn-theme-navitem-count-color: var(--gz-text-faint);
+  --nn-theme-navitem-count-bg: transparent;
+  --nn-theme-navitem-selected-count-color: var(--gz-text-faint);
+
+  --nn-theme-list-search-active-bg: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+  --nn-theme-list-search-border-color: var(--gz-hairline-strong);
+  --nn-theme-list-separator-color: var(--gz-hairline);
+  --nn-theme-list-group-header-color: var(--gz-text-faint);
+
+  --nn-theme-file-name-color: var(--gz-text);
+  --nn-theme-file-preview-color: var(--gz-text-muted);
+  --nn-theme-file-date-color: var(--gz-text-faint);
+  --nn-theme-file-word-count-color: var(--gz-text-faint);
+  --nn-theme-file-parent-color: var(--gz-text-faint);
+  --nn-theme-file-feature-border-radius: 9px;
+  --nn-theme-file-border-radius: 12px;
+
+  --nn-theme-file-selected-bg: var(--gz-selected-accent);
+  /* A selected note keeps the same text colours as an unselected one */
+  --nn-theme-file-selected-name-color: var(--gz-text);
+  --nn-theme-file-selected-preview-color: var(--gz-text-muted);
+  --nn-theme-file-selected-date-color: var(--gz-text-faint);
+  --nn-theme-file-selected-word-count-color: var(--gz-text-faint);
+  --nn-theme-file-selected-parent-color: var(--gz-text-faint);
+  --nn-theme-file-selected-inactive-bg: var(--gz-selected);
+  --nn-theme-file-selected-inactive-name-color: var(--gz-text);
+
+  --nn-theme-file-tag-color: var(--gz-text-muted);
+  --nn-theme-file-tag-bg: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  --nn-theme-file-tag-border-color: transparent;
+  --nn-theme-file-property-color: var(--gz-text-muted);
+  --nn-theme-file-property-bg: transparent;
+  --nn-theme-file-property-border-color: var(--gz-hairline-strong);
+  --nn-theme-file-selected-tag-color: var(--gz-text-muted);
+  --nn-theme-file-selected-property-color: var(--gz-text-muted);
+
+  --nn-theme-quick-actions-bg: var(--gz-float-solid);
+  --nn-theme-quick-actions-border: var(--gz-edge);
+  --nn-theme-quick-actions-border-radius: 12px;
+  --nn-theme-quick-actions-icon-color: var(--gz-text-muted);
+  --nn-theme-quick-actions-icon-hover-color: var(--gz-text-strong);
+  --nn-theme-quick-actions-separator-color: var(--gz-hairline);
+
+  --nn-theme-list-heading-color: var(--gz-text);
+  --nn-theme-list-header-icon-color: var(--gz-text-muted);
+  --nn-theme-list-header-breadcrumb-color: var(--gz-text);
+  --nn-theme-header-button-icon-color: var(--gz-text-muted);
+  --nn-theme-header-button-hover-bg: var(--gz-hover);
+  --nn-theme-header-button-active-bg: var(--gz-selected);
+  --nn-theme-header-button-active-icon-color: var(--gz-icon-color, var(--interactive-accent));
+  --nn-theme-header-button-disabled-icon-color: var(--gz-text-faint);
+
+  --nn-theme-calendar-header-color: var(--gz-text);
+  --nn-theme-calendar-weekday-color: var(--gz-text-faint);
+  --nn-theme-calendar-week-color: var(--gz-text-faint);
+  --nn-theme-calendar-day-in-month-color: var(--gz-text);
+  --nn-theme-calendar-day-outside-month-color: var(--gz-text-faint);
+  --nn-theme-calendar-weekend-bg: var(--gz-hover);
+  --nn-theme-calendar-hover-bg: var(--gz-press);
+  --nn-theme-calendar-day-today-color: var(--text-on-accent);
+  --nn-theme-calendar-day-today-bg: var(--interactive-accent);
+  --nn-theme-calendar-day-active-border-color: var(--interactive-accent);
+  --nn-theme-calendar-note-indicator-color: var(--gz-text-faint);
+  --nn-theme-calendar-unfinished-task-indicator-color: rgb(255 159 10);
+
+  --nn-theme-divider-border-color: var(--gz-hairline);
+  --nn-theme-divider-resize-handle-hover-bg: var(--interactive-accent);
+
+  --nn-theme-mobile-list-header-link-color: var(--interactive-accent);
+  --nn-theme-mobile-list-header-breadcrumb-color: var(--gz-text);
+  --nn-theme-mobile-toolbar-glass-bg: var(--gz-canvas);
+  --nn-theme-mobile-toolbar-button-icon-color: var(--interactive-accent);
+  --nn-theme-mobile-toolbar-button-active-bg: var(--gz-selected);
+  --nn-theme-mobile-toolbar-button-active-icon-color: var(--interactive-accent);
+}
+
+/* Selected rows get the glass highlight; the navigator's own border setting is kept */
+body .nn-split-container .nn-navitem.nn-selected::after {
+  box-shadow: var(--gz-highlight-selected), inset 0 0 0 var(--nn-theme-navitem-border-width) var(--nn-selected-navitem-border-color);
+}
+body .nn-split-container .nn-file.nn-selected .nn-file-content::before {
+  box-shadow: var(--gz-highlight-selected), inset 0 0 0 var(--nn-theme-file-border-width) var(--nn-selected-file-border-color);
+}
+/* The panes are clear, so the sticky group header floats as its own glass chip */
+body .nn-list-sticky-header .nn-list-group-header {
+  background-color: var(--gz-float-solid);
+  border-radius: 999px;
+  box-shadow: var(--gz-highlight), 0 0 0 1px var(--gz-edge);
+}
+body .nn-split-container input.nn-search-input {
+  background: var(--gz-recess);
+  transition: box-shadow var(--gz-quick) ease-out, border-color var(--gz-quick) ease-out;
+}
+body .nn-split-container input.nn-search-input:focus {
+  border-color: var(--interactive-accent);
+  box-shadow: var(--gz-focus);
+}
+/* Navigator header buttons are round glass */
+body .nn-desktop .nn-header-actions button.nn-icon-button,
+body:not(.is-mobile) .nn-header-actions button.nn-icon-button {
+  background-color: var(--gz-control);
+  box-shadow: var(--gz-control-shadow);
+  border-radius: 50%;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  flex: none;
+  opacity: 1;
+}
+/* The header grows a little so the round buttons have room */
+body:not(.is-mobile) .nn-pane-header {
+  height: 46px;
+  min-height: 46px;
+}
+body:not(.is-mobile) .nn-header-actions button.nn-icon-button:hover {
+  background-color: var(--gz-press);
+}
+body:not(.is-mobile) .nn-header-actions {
+  gap: 6px;
+}
+body .nn-split-container button.nn-icon-button {
+  border-radius: 999px;
+  transition: background-color var(--gz-quick) ease-out, color var(--gz-quick) ease-out;
+}
+body .nn-file-thumbnail {
+  box-shadow: 0 0 0 1px var(--gz-edge), 0 4px 10px -4px rgb(0 0 0 / 0.35);
+}
+body .nn-navitem-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A selected row deepens a little under the pointer */
+body .nn-split-container .nn-navitem.nn-selected::after,
+body .nn-split-container .nn-file.nn-selected .nn-file-content::before {
+  transition: background-color 0.15s ease;
+}
+body .nn-split-container .nn-navitem.nn-selected:hover::after,
+body .nn-split-container .nn-file.nn-selected .nn-file-content:hover::before {
+  background-color: var(--gz-selected-accent-hover);
+}
+/* Note list text: titles a touch larger, previews and dates a touch smaller */
+body:not(.is-mobile) .notebook-navigator {
+  --nn-file-name-size: 14.5px;
+  --nn-file-small-size: 12.5px;
+}
+
+/* Folder icons and names step down in size with depth, as in Apple Notes.
+   The fifth level and deeper share the smallest size. Rows keep their height. */
+body:not(.gz-flat-icons):not(.is-mobile) .nn-navitem[data-drop-zone="folder"] {
+  --nn-nav-icon-size: 14px;
+  --gz-level-font: 0.93;
+}
+body:not(.gz-flat-icons):not(.is-mobile) .nn-navitem[data-drop-zone="folder"][data-level="0"] {
+  --nn-nav-icon-size: 20px;
+  --gz-level-font: 1.1;
+}
+body:not(.gz-flat-icons):not(.is-mobile) .nn-navitem[data-drop-zone="folder"][data-level="1"] {
+  --nn-nav-icon-size: 18px;
+  --gz-level-font: 1.05;
+}
+body:not(.gz-flat-icons):not(.is-mobile) .nn-navitem[data-drop-zone="folder"][data-level="2"] {
+  --nn-nav-icon-size: 16px;
+  --gz-level-font: 1;
+}
+body:not(.gz-flat-icons):not(.is-mobile) .nn-navitem[data-drop-zone="folder"][data-level="3"] {
+  --nn-nav-icon-size: 15px;
+  --gz-level-font: 0.96;
+}
+body:not(.gz-flat-icons):not(.is-mobile) .nn-navitem[data-drop-zone="folder"] .nn-navitem-name {
+  font-size: calc(var(--nn-setting-nav-font-size) * var(--gz-level-font, 1));
+}
+body:not(.gz-flat-icons):not(.is-mobile) .nn-navitem[data-drop-zone="folder"] .nn-navitem-chevron {
+  width: 16px;
+  height: 16px;
+}
+
+/* The Milk Glass style. The sidebar stays glass; the note and the note list
+   are solid sheets, selection is a neutral grey and the selected folder is
+   bold. Works with Translucent window on or off. */
+body.gz-style-notes.theme-dark,
+body.gz-style-notes.theme-light {
+  --gz-selected-accent: var(--gz-selected);
+  --gz-selected-accent-hover: var(--gz-press);
+  --gz-selected-accent-text: var(--gz-text-strong);
+  --nn-theme-list-bg: var(--gz-sheet);
+  --nn-theme-divider-border-color: var(--gz-hairline-strong);
+}
+body.gz-style-notes .workspace-split.mod-root,
+body.gz-style-notes.is-translucent:not(.is-fullscreen) .workspace-split.mod-root {
+  background-image: linear-gradient(var(--gz-sheet), var(--gz-sheet));
+}
+body.gz-style-notes:not(.is-mobile) .workspace-split.mod-root {
+  border-inline-start: 1px solid var(--gz-hairline-strong);
+}
+/* The strips above and below Notebook Navigator's note list (the sidebar's
+   tab bar and the vault bar) take the list's sheet, so the list reads as one
+   full-height column. Glaze Settings measures where the column starts
+   (--gz-list-left) and sets gz-list-column while the list is showing. */
+body.gz-style-notes.gz-list-column:not(.is-mobile) .workspace-split.mod-left-split:not(.is-sidedock-collapsed) {
+  background-image: linear-gradient(var(--gz-sheet), var(--gz-sheet)), linear-gradient(var(--gz-panel), var(--gz-panel));
+  background-repeat: no-repeat;
+  background-position: var(--gz-list-left) 0, 0 0;
+  background-size: 100% 100%, var(--gz-list-left) 100%;
+}
+body.gz-style-notes.gz-list-column:not(.is-mobile) .workspace-split.mod-left-split .workspace-sidedock-vault-profile {
+  border-top-color: transparent;
+}
+body.gz-style-notes .nn-navitem.nn-selected .nn-navitem-name {
+  font-weight: 600;
+}
+
+/* 12. Mobile ------------------------------------------------------------- */
+
+.is-mobile .workspace-drawer {
+  background-color: var(--gz-float-solid);
+  border-color: var(--gz-edge);
+}
+.is-mobile .workspace-drawer :is(.workspace-drawer-inner, .workspace-leaf-content, .view-content) {
+  background-color: transparent;
+}
+.is-mobile .mobile-navbar,
+.is-mobile .mobile-toolbar {
+  background-color: var(--gz-float-solid);
+  border-top: 1px solid var(--gz-edge);
+  box-shadow: var(--gz-highlight);
+}
+/* The drawer's view switcher opens as a list over the drawer's content.
+   Obsidian fills it with the button colour, which is see-through glass here,
+   so the content showed through the list. Give it a dense fill. */
+.is-mobile .workspace-drawer-tab-options-list {
+  background-color: var(--gz-float-solid);
+  box-shadow: var(--gz-highlight), 0 0 0 1px var(--gz-edge), 0 12px 32px rgb(0 0 0 / 0.18);
+}
+.is-phone :is(.modal, .prompt) {
+  border-radius: var(--gz-radius-float);
+}
+
+/* 13. Accessibility ------------------------------------------------------ */
+
+@media (prefers-reduced-transparency: reduce) {
+  body.theme-dark,
+  body.theme-light {
+    --gz-blur: none;
+    --gz-float: var(--gz-float-solid);
+    --gz-window-alpha: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body {
+    --gz-quick: 0ms;
+  }
+  button:active:not(:disabled) {
+    transform: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .theme-dark {
+    --gz-text-muted: rgb(235 235 245 / 0.86);
+    --gz-text-faint: rgb(235 235 245 / 0.68);
+    --gz-hairline: rgb(255 255 255 / 0.22);
+    --gz-edge: rgb(255 255 255 / 0.3);
+  }
+  .theme-light {
+    --gz-text-muted: rgb(40 40 45 / 0.9);
+    --gz-text-faint: rgb(40 40 45 / 0.7);
+    --gz-hairline: rgb(0 0 0 / 0.22);
+    --gz-edge: rgb(0 0 0 / 0.3);
+  }
+}
