@@ -1,7 +1,7 @@
 /*
   Glaze
   A Liquid Glass theme for Obsidian, with Notebook Navigator support.
-  Version 0.5.14, MIT License.
+  Version 0.5.16, MIT License.
 
   The content sits on the window. Sidebars, menus, dialogs and controls are
   glass that floats above it: a translucent fill, a bright top edge, a soft
@@ -1043,7 +1043,13 @@ body.gz-style-notes .nn-navitem.nn-selected .nn-navitem-name {
   background-color: var(--gz-float-solid);
   border-color: var(--gz-edge);
 }
-.is-mobile .workspace-drawer :is(.workspace-drawer-inner, .workspace-leaf-content, .view-content) {
+/* The drawer's content column, including the strip above the list, is the
+   same canvas as the rest of the app. Only the ribbon beside it keeps the
+   drawer's lighter fill, with the buttons and menus. */
+.is-mobile .workspace-drawer .workspace-drawer-inner {
+  background-color: var(--gz-canvas);
+}
+.is-mobile .workspace-drawer :is(.workspace-leaf-content, .view-content) {
   background-color: transparent;
 }
 .is-mobile .mobile-navbar,
@@ -1061,6 +1067,124 @@ body.gz-style-notes .nn-navitem.nn-selected .nn-navitem-name {
 }
 .is-phone :is(.modal, .prompt) {
   border-radius: var(--gz-radius-float);
+}
+
+/* Mobile buttons. Obsidian's drawer, its vault row and Notebook Navigator each
+   bring their own button: three sizes, three fills, two icon colours. Here
+   they share one size, one glass fill, one icon weight and one side margin.
+   Icons inside a filled button are the text colour; bare toolbar icons (the
+   ribbon and the note's own header) are the accent. */
+.is-mobile {
+  --gz-m-button: 40px;
+  --gz-m-icon: 20px;
+  --gz-m-stroke: 1.75px;
+  --gz-m-gap: 8px;
+  /* The note list's text edge: its 10px gutter plus 12px row padding */
+  --gz-m-inset: 22px;
+}
+
+/* View switcher row: the pill and the "more" button beside it */
+.is-mobile .workspace-drawer-tab-bar {
+  --touch-size-l: var(--gz-m-button);
+  margin-inline: var(--gz-m-inset);
+  gap: var(--gz-m-gap);
+}
+.is-mobile .workspace-drawer-tab-options > .workspace-drawer-tab-select > .workspace-tab-header-inner {
+  box-sizing: border-box;
+  height: var(--gz-m-button);
+  padding-block: 0;
+  padding-inline: 14px;
+  border-radius: 999px;
+  background-color: var(--gz-control);
+  box-shadow: var(--gz-control-shadow);
+}
+.is-mobile .workspace-drawer-tab-select .workspace-tab-header-inner-icon {
+  --icon-size: var(--gz-m-icon);
+  --icon-stroke: var(--gz-m-stroke);
+}
+body.is-mobile .workspace-drawer-tab-menu {
+  --icon-size: var(--gz-m-icon);
+  --icon-stroke: var(--gz-m-stroke);
+  --icon-color: var(--text-normal);
+  --icon-color-hover: var(--text-normal);
+  --icon-color-active: var(--text-normal);
+  --icon-color-focused: var(--text-normal);
+  padding: 0;
+  border-radius: 50%;
+  background-color: var(--gz-control);
+  box-shadow: var(--gz-control-shadow);
+}
+
+/* Vault row: settings and pin */
+.is-mobile .workspace-drawer-header {
+  padding-inline: var(--gz-m-inset);
+  gap: var(--gz-m-gap);
+}
+body.is-mobile .workspace-drawer .workspace-drawer-header-icon.mod-raised {
+  --icon-size: var(--gz-m-icon);
+  --icon-stroke: var(--gz-m-stroke);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--gz-m-button);
+  height: var(--gz-m-button);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gz-control);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--gz-control-shadow);
+}
+body.is-mobile .workspace-drawer .workspace-drawer-header-icon.mod-raised::after {
+  display: none;
+}
+
+/* Notebook Navigator's pane headers (iPad; the iPhone keeps the navigator's
+   own floating toolbars) */
+.is-mobile .notebook-navigator .nn-pane-header:not(.nn-pane-header-simple) {
+  box-sizing: border-box;
+  height: calc(var(--gz-m-button) + 12px);
+  min-height: calc(var(--gz-m-button) + 12px);
+  padding: 6px var(--gz-m-inset);
+}
+.is-mobile .notebook-navigator .nn-pane-header .nn-header-actions {
+  gap: var(--gz-m-gap);
+}
+.is-mobile .notebook-navigator .nn-pane-header .nn-header-actions button.nn-icon-button {
+  flex: none;
+  width: var(--gz-m-button);
+  min-width: var(--gz-m-button);
+  height: var(--gz-m-button);
+  padding: 0;
+  border-radius: 50%;
+  background-color: var(--gz-control);
+  box-shadow: var(--gz-control-shadow);
+  color: var(--text-normal);
+  opacity: 1;
+}
+.is-mobile .notebook-navigator .nn-pane-header .nn-header-actions button.nn-icon-button.nn-icon-button-active {
+  background-color: var(--nn-theme-header-button-active-bg);
+  color: var(--nn-theme-header-button-active-icon-color);
+}
+.is-mobile .notebook-navigator .nn-pane-header .nn-header-actions button.nn-icon-button:disabled {
+  opacity: 0.45;
+}
+.is-mobile .notebook-navigator .nn-pane-header .nn-header-actions .nn-icon-button svg {
+  width: var(--gz-m-icon);
+  height: var(--gz-m-icon);
+}
+.is-mobile .notebook-navigator .nn-pane-header .nn-header-actions .nn-icon-button svg:not(.nn-vault-icon-svg) {
+  stroke-width: 1.75;
+}
+
+/* The note's own header icons are bare, so they take the accent like the ribbon */
+body.is-mobile .view-header .view-action,
+body.is-mobile .view-header .view-header-nav-buttons {
+  --icon-color: var(--gz-icon-color, var(--interactive-accent));
+  --icon-color-hover: var(--gz-icon-color, var(--interactive-accent));
+  --icon-color-active: var(--gz-icon-color, var(--interactive-accent));
+  --icon-color-focus: var(--gz-icon-color, var(--interactive-accent));
 }
 
 /* 13. Accessibility ------------------------------------------------------ */
